@@ -168,6 +168,14 @@ MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times.yaml --ove
 
 Give the ETL the export date as `dataset_version` to use `event_time_max=dataset_version`.
 
+An ETL that rewrites its data shards anyway can apply a check in that rewrite, at no extra pass, and leave the same
+record as the pipeline. Per shard, `event_times.filter_event_times(df, window)` returns the events kept and the
+counts, and `record.write_shard_counts` writes the counts with `event_times.counts_header(window, stage)` before the
+shard is swapped in. Once every shard is done, `record.merge_stage_counts` merges them into the run's record, and
+`record.append_records(fp, fp, [record], replace=True)` adds it to the build's `dataset.json`; `replace` keeps one
+record when the stage runs again. [OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) does this in its
+`omop_codes_metadata` stage, with the options of `dq_filter_event_times` but `action` and `group_by`.
+
 ## Adding a check
 
 1. Write the check over one frame of events as Polars expressions in a module of its own, like
