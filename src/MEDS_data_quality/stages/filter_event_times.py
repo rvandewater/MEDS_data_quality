@@ -21,14 +21,13 @@ import pyarrow.parquet as pq
 from MEDS_transforms.mapreduce import map_stage
 from MEDS_transforms.stages import Stage
 
-from ..event_times import ACTIONS, filter_event_times, resolve_window
-from ..record import counts_dir, read_dataset_metadata, write_json_atomic
+from ..event_times import ACTIONS, counts_header, filter_event_times, resolve_window
+from ..record import counts_dir, read_dataset_metadata, write_shard_counts
 from . import check_new_output, plain
 
 logger = logging.getLogger(__name__)
 
 STAGE_NAME = "dq_filter_event_times"
-CHECK = "event_times"
 #: The stage's options and defaults: every rule is off.
 DEFAULT_CONFIG: dict[str, Any] = {
     "action": "drop",
@@ -52,10 +51,7 @@ def write_shard(
     """Write a shard's counts, then the shard (MEDS data schema), each through a staged file."""
     kept, counts = result
     shard = out_fp.relative_to(data_root).with_suffix("")
-    write_json_atomic(
-        counts_root / f"{shard}.json",
-        {**header, "shard": shard.as_posix(), "counts": counts},
-    )
+    write_shard_counts(counts_root, shard.as_posix(), header, counts)
     table = meds.DataSchema.align(kept.to_arrow())
     out_fp.parent.mkdir(parents=True, exist_ok=True)
     staged = out_fp.with_suffix(f"{out_fp.suffix}.tmp")
@@ -113,12 +109,7 @@ def _main(cfg: Any) -> None:
             f"{STAGE_NAME}: no rule is set. Set event_time_min, event_time_max or drop_events_before_birth."
         )
     group_by = options["group_by"]
-    header = {
-        "check": CHECK,
-        "stage": cfg.stage,
-        "action": action,
-        "settings": {**window.to_dict(), "group_by": group_by},
-    }
+    header = counts_header(window, cfg.stage, action=action, group_by=group_by)
 
     def compute(df):
         return filter_event_times(df, window, group_by=group_by, action=action)

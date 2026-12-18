@@ -15,7 +15,8 @@ events before the subject's birth. These rules flag them; each is off unless set
 and no subject is dropped. An event that breaks several rules is counted once, under the first of `REASONS`.
 
 `filter_event_times` applies the rules to one frame of events, such as a MEDS data shard; the
-`dq_filter_event_times` stage applies them to every shard of a dataset.
+`dq_filter_event_times` stage applies them to every shard of a dataset. An ETL that rewrites its shards anyway can
+call it per shard itself, and record the counts as the stage does (`counts_header`, `MEDS_data_quality.record`).
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ from typing import Any
 import meds
 import polars as pl
 
+#: The name of the check in its record (`counts_header`).
+CHECK = "event_times"
 #: Why an event is flagged, in the order the rules are checked.
 REASONS = ("before_min", "after_max", "before_birth")
 #: The codes that are never flagged: the subject's anchors.
@@ -181,6 +184,35 @@ def resolve_window(
         placeholder_birth_years=tuple(int(y) for y in years),
         time_max_from=time_max_from,
     )
+
+
+def counts_header(
+    window: TimeWindow,
+    stage: str,
+    *,
+    action: str = "drop",
+    group_by: str | None = "source_block",
+) -> dict[str, Any]:
+    """The header of the counts of `window` applied by the stage `stage` (`MEDS_data_quality.record.HEADER_KEYS`):
+    the `check`, the `stage`, the `action` and the resolved `settings`, with `group_by`. Each shard's counts of a run
+    carry it (`MEDS_data_quality.record.write_shard_counts`), and `MEDS_data_quality.record.merge_stage_counts`
+    merges them into the run's record.
+
+    Examples:
+        >>> header = counts_header(TimeWindow(drop_before_birth=True), "omop_codes_metadata")
+        >>> header["check"], header["stage"], header["action"]
+        ('event_times', 'omop_codes_metadata', 'drop')
+        >>> header["settings"]["drop_events_before_birth"], header["settings"]["group_by"]
+        (True, 'source_block')
+    """
+    if action not in ACTIONS:
+        raise ValueError(f"action must be one of {ACTIONS}, got {action!r}.")
+    return {
+        "check": CHECK,
+        "stage": stage,
+        "action": action,
+        "settings": {**window.to_dict(), "group_by": group_by},
+    }
 
 
 def flag_event_times(
