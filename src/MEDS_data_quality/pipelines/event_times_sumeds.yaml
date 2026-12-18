@@ -1,0 +1,26 @@
+# event_times.yaml, then suMEDS's metadata stages over the new dataset's codes.parquet: one UCUM spelling per unit
+# (sumeds_normalize_units) and enrichment with descriptions and parent codes (sumeds_enrich):
+#
+#   MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times_sumeds.yaml --overrides \
+#     input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
+#     ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
+#     ++stage_cfg.drop_events_before_birth=true ++stage_cfg.rules=MIMIC-IV
+#
+# sumeds_enrich takes the options of suMEDS-enrich as `++stage_cfg.<option>` overrides: `rules` (a registered
+# name or a path; by default the rules registered under the dataset's name), `offline` (only cached or local
+# ontology packs), `packs`, `strict`, ... A failed enrichment is recorded in dataset.json and does not fail the
+# pipeline unless `strict` is set. dq_finalize_metadata writes dataset.json and the rest of the input's metadata
+# to the output's metadata/ before the suMEDS stages run, so sumeds_enrich records its enrichment there too.
+description: >-
+  Drops events with implausible times from the MEDS dataset in input_dir into output_dir, records the counts in
+  metadata/dataset.json, then normalises the units of metadata/codes.parquet and enriches it with suMEDS.
+
+input_dir: ???
+output_dir: ???
+
+stages:
+  - dq_filter_event_times:
+      action: drop
+  - dq_finalize_metadata
+  - sumeds_normalize_units
+  - sumeds_enrich

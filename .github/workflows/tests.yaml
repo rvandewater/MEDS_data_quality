@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  run_tests_ubuntu:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        # MEDS-Transforms needs Python >= 3.11.
+        python-version: ["3.11", "3.12", "3.13"]
+      fail-fast: false
+
+    timeout-minutes: 30
+
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990
+        with:
+          enable-cache: true
+
+      - name: Install the package and its test dependencies
+        run: uv sync --locked
+
+      # The doctests of src/ and tests/, including the pipelines run through MEDS-Transforms.
+      - name: Run tests
+        run: uv run pytest -v

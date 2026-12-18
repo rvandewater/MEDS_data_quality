@@ -1,0 +1,22 @@
+# Count events with implausible times in an existing MEDS dataset, without changing them:
+#
+#   MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times_report.yaml --overrides \
+#     input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
+#     ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
+#     ++stage_cfg.drop_events_before_birth=true
+#
+# Every rule is off by default; set at least one, as a `++stage_cfg.<option>=<value>` override. The output is a
+# complete MEDS dataset with the same events (the shards are rewritten unchanged), and the input's metadata/ with
+# the counts appended to dataset.json, under meds_data_quality.
+description: >-
+  Counts, without dropping them, the events with implausible times (before event_time_min, after
+  event_time_max, before the subject's birth) in the MEDS dataset in input_dir, copies the dataset unchanged to
+  output_dir, and records the counts in metadata/dataset.json under meds_data_quality.
+
+input_dir: ???
+output_dir: ???
+
+stages:
+  - dq_filter_event_times:
+      action: report
+  - dq_finalize_metadata

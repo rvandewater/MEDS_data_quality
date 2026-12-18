@@ -1,0 +1,22 @@
+# Drop events with implausible times from an existing MEDS dataset, into a new MEDS dataset:
+#
+#   MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times.yaml --overrides \
+#     input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
+#     ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
+#     ++stage_cfg.drop_events_before_birth=true
+#
+# Every rule is off by default; set at least one, as a `++stage_cfg.<option>=<value>` override (each stage reads
+# only its own options). The output is a complete MEDS dataset: the data shards without the dropped events, and the
+# input's metadata/ with the counts appended to dataset.json, under meds_data_quality.
+description: >-
+  Drops events with implausible times (before event_time_min, after event_time_max, before the subject's birth)
+  from the MEDS dataset in input_dir, writes the result to output_dir, and records the counts in
+  metadata/dataset.json under meds_data_quality.
+
+input_dir: ???
+output_dir: ???
+
+stages:
+  - dq_filter_event_times:
+      action: drop
+  - dq_finalize_metadata
