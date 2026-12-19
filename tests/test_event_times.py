@@ -10,7 +10,7 @@ import polars as pl
 import pyarrow.parquet as pq
 import pytest
 
-from MEDS_data_quality.event_times import TimeWindow, filter_event_times
+from meds_data_quality.event_times import TimeWindow, filter_event_times
 
 
 def _events(subject: int, birth: dt) -> pl.DataFrame:
@@ -150,7 +150,7 @@ def test_event_times_pipeline(tmp_path: Path, action: str):
     pipeline = "event_times.yaml" if action == "drop" else "event_times_report.yaml"
     run = subprocess.run(
         [
-            "MEDS_transform-pipeline", f"pkg://MEDS_data_quality.pipelines.{pipeline}", "--overrides",
+            "MEDS_transform-pipeline", f"pkg://meds_data_quality.pipelines.{pipeline}", "--overrides",
             f"input_dir={source}", f"output_dir={output}",
             "++stage_cfg.event_time_min=1900-01-01", "++stage_cfg.event_time_max=dataset_version",
             "++stage_cfg.drop_events_before_birth=true",

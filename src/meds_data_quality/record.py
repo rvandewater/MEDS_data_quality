@@ -64,7 +64,7 @@ def write_shard_counts(
     counts: Mapping[str, Any],
 ) -> Path:
     """Write the `counts` of the shard `shard` (its path under `data/` without `.parquet`, such as `train/0`) with
-    `header` (its `HEADER_KEYS`, e.g. `MEDS_data_quality.event_times.counts_header`) to `<directory>/<shard>.json`,
+    `header` (its `HEADER_KEYS`, e.g. `meds_data_quality.event_times.counts_header`) to `<directory>/<shard>.json`,
     atomically; returns the file. Written before the shard itself, every shard written has its counts.
 
     Examples:

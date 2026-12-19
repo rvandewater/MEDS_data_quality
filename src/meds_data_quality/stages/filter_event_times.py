@@ -2,7 +2,7 @@
 
 A MEDS-Transforms data stage: it reads each shard of the stage's input (`data_input_dir`) and writes it to the
 stage's output, in parallel workers and resumable, through MEDS-Transforms' `map_stage`. The rules are those of
-`MEDS_data_quality.event_times`. Each shard's counts go to `<output_dir>/<stage>/dq_counts/` before the shard is
+`meds_data_quality.event_times`. Each shard's counts go to `<output_dir>/<stage>/dq_counts/` before the shard is
 written; `dq_finalize_metadata` merges them into `metadata/dataset.json`. Shards are written in the MEDS data
 schema (`meds.DataSchema`), as MEDS-Extract's `finalize_MEDS_data` writes them.
 """

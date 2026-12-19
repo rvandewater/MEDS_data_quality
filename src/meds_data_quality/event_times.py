@@ -16,7 +16,7 @@ and no subject is dropped. An event that breaks several rules is counted once, u
 
 `filter_event_times` applies the rules to one frame of events, such as a MEDS data shard; the
 `dq_filter_event_times` stage applies them to every shard of a dataset. An ETL that rewrites its shards anyway can
-call it per shard itself, and record the counts as the stage does (`counts_header`, `MEDS_data_quality.record`).
+call it per shard itself, and record the counts as the stage does (`counts_header`, `meds_data_quality.record`).
 """
 
 from __future__ import annotations
@@ -193,9 +193,9 @@ def counts_header(
     action: str = "drop",
     group_by: str | None = "source_block",
 ) -> dict[str, Any]:
-    """The header of the counts of `window` applied by the stage `stage` (`MEDS_data_quality.record.HEADER_KEYS`):
+    """The header of the counts of `window` applied by the stage `stage` (`meds_data_quality.record.HEADER_KEYS`):
     the `check`, the `stage`, the `action` and the resolved `settings`, with `group_by`. Each shard's counts of a run
-    carry it (`MEDS_data_quality.record.write_shard_counts`), and `MEDS_data_quality.record.merge_stage_counts`
+    carry it (`meds_data_quality.record.write_shard_counts`), and `meds_data_quality.record.merge_stage_counts`
     merges them into the run's record.
 
     Examples:
