@@ -1,4 +1,4 @@
-"""The MEDS-Transforms stages of MEDS-data-quality, registered in the `MEDS_transforms.stages` entry-point group.
+"""The MEDS-Transforms stages of meds_data_quality, registered in the `MEDS_transforms.stages` entry-point group.
 
 - `dq_filter_event_times` (data stage): drops, or only counts, events with implausible times in every shard.
 - `dq_finalize_metadata` (metadata stage): carries the input's `metadata/` over to the output and records the

@@ -1,7 +1,7 @@
 # event_times.yaml, then suMEDS's metadata stages over the new dataset's codes.parquet: one UCUM spelling per unit
 # (sumeds_normalize_units) and enrichment with descriptions and parent codes (sumeds_enrich):
 #
-#   MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times_sumeds.yaml --overrides \
+#   MEDS_transform-pipeline pkg://meds_data_quality.pipelines.event_times_sumeds.yaml --overrides \
 #     input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
 #     ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
 #     ++stage_cfg.drop_events_before_birth=true ++stage_cfg.rules=MIMIC-IV

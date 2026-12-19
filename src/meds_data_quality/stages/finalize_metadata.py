@@ -3,7 +3,7 @@
 MEDS-Transforms passes only `codes.parquet` from one metadata stage to the next, so a pipeline of data stages ends
 without the rest of `metadata/`. This stage copies every file of its input metadata (`codes.parquet`,
 `subject_splits.parquet`, `dataset.json`, ...) to its `reducer_output_dir`, and appends a record per data quality
-stage that ran before it to `dataset.json` (`MEDS_data_quality.record`).
+stage that ran before it to `dataset.json` (`meds_data_quality.record`).
 
 When other metadata stages follow (such as suMEDS's `sumeds_normalize_units` and `sumeds_enrich`), it also writes
 everything but `codes.parquet` to the pipeline's `metadata/` at once: the last metadata stage then writes its

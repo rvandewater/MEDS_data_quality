@@ -1,4 +1,4 @@
-# MEDS-data-quality
+# meds_data_quality
 
 Data quality checks, corrections and assurances for any [MEDS](https://github.com/Medical-Event-Data-Standard/meds)
 dataset, as [MEDS-Transforms](https://github.com/mmcdermott/MEDS_transforms) stages, with ready-made pipelines that
@@ -12,7 +12,7 @@ of any ETL. The first check drops events with implausible times.
 ## Install
 
 ```bash
-pip install "MEDS-data-quality @ git+https://github.com/rvandewater/MEDS_data_quality"
+pip install "meds_data_quality @ git+https://github.com/rvandewater/meds_data_quality"
 ```
 
 It needs Python 3.11 or later and installs MEDS-Transforms 0.7 (the version MEDS-Extract 0.9 uses) and suMEDS 0.6.
@@ -28,7 +28,7 @@ settings from the pipeline file itself, and passes these overrides to every stag
 **Drop implausible event times** (`event_times.yaml`):
 
 ```bash
-MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times.yaml --overrides \
+MEDS_transform-pipeline pkg://meds_data_quality.pipelines.event_times.yaml --overrides \
   input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
   ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
   ++stage_cfg.drop_events_before_birth=true
@@ -41,7 +41,7 @@ stages above, `sumeds_normalize_units` gives each unit of `codes.parquet` one UC
 descriptions and parent codes, with the options of `suMEDS-enrich` (`rules`, `offline`, `packs`, `strict`, ...):
 
 ```bash
-MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times_sumeds.yaml --overrides \
+MEDS_transform-pipeline pkg://meds_data_quality.pipelines.event_times_sumeds.yaml --overrides \
   input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
   ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
   ++stage_cfg.drop_events_before_birth=true ++stage_cfg.rules=MIMIC-IV
@@ -160,7 +160,7 @@ Run a pipeline on the build's output instead; it writes a corrected copy and lea
 ```bash
 meds-extract-run spec=OMOP output_dir=/tmp/omop_meds do_download=false input_dir=/path/to/omop_input \
   dataset_version=2026-12-11
-MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times.yaml --overrides \
+MEDS_transform-pipeline pkg://meds_data_quality.pipelines.event_times.yaml --overrides \
   input_dir=/tmp/omop_meds output_dir=/tmp/omop_meds_checked \
   ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
   ++stage_cfg.drop_events_before_birth=true
@@ -179,13 +179,13 @@ record when the stage runs again. [OMOP_MEDS](https://github.com/rvandewater/OMO
 ## Adding a check
 
 1. Write the check over one frame of events as Polars expressions in a module of its own, like
-   `MEDS_data_quality/event_times.py` (rules, counts, and a doctest or two).
-2. Add a data stage in `MEDS_data_quality/stages/` that calls MEDS-Transforms' `map_stage` and writes each shard's
+   `meds_data_quality/event_times.py` (rules, counts, and a doctest or two).
+2. Add a data stage in `meds_data_quality/stages/` that calls MEDS-Transforms' `map_stage` and writes each shard's
    counts to `record.counts_dir(output_dir, stage)` before the shard, with a `check` name, the `action` and the
    resolved `settings` (see `stages/filter_event_times.py`). `dq_finalize_metadata` merges and records any such
    stage that runs before it.
 3. Register it in `pyproject.toml` under `[project.entry-points."MEDS_transforms.stages"]`, and add a pipeline in
-   `MEDS_data_quality/pipelines/`, ending with `dq_finalize_metadata`.
+   `meds_data_quality/pipelines/`, ending with `dq_finalize_metadata`.
 
 ## Development
 
@@ -194,6 +194,29 @@ uv sync
 uv run pytest                          # doctests of src/ and the tests, including pipelines run end to end
 uv run pre-commit run --all-files
 ```
+
+### Release
+
+Releases are tag-driven. Pushing a tag `X.Y.Z` runs `.github/workflows/python-build.yaml`: it checks that the tag
+equals the `[project] version`, builds the distributions, publishes them to
+[PyPI](https://pypi.org/p/meds-data-quality) with trusted publishing, and creates the GitHub release with Sigstore
+signatures. Bump and commit the version before tagging:
+
+```bash
+uv version --bump patch  # or minor/major
+uv run pytest
+uv build --clear
+git add pyproject.toml uv.lock
+git commit -m "Release $(uv version --short)"
+VERSION=$(uv version --short)
+git tag -a "$VERSION" -m "Release $VERSION"
+git push origin main "$VERSION"
+```
+
+The first release, 0.1.0, is already the version in `pyproject.toml`: skip the bump and the commit. Before it, add
+a pending trusted publisher on PyPI once (Account settings, Publishing, a GitHub publisher): project name
+`meds-data-quality`, owner `rvandewater`, repository name `meds_data_quality`, workflow name `python-build.yaml`,
+environment name `pypi`.
 
 ## Roadmap
 

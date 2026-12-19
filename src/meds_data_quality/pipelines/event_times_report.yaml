@@ -1,6 +1,6 @@
 # Count events with implausible times in an existing MEDS dataset, without changing them:
 #
-#   MEDS_transform-pipeline pkg://MEDS_data_quality.pipelines.event_times_report.yaml --overrides \
+#   MEDS_transform-pipeline pkg://meds_data_quality.pipelines.event_times_report.yaml --overrides \
 #     input_dir=/path/to/MEDS output_dir=/path/to/MEDS_checked \
 #     ++stage_cfg.event_time_min=1900-01-01 ++stage_cfg.event_time_max=dataset_version \
 #     ++stage_cfg.drop_events_before_birth=true
