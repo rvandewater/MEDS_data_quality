@@ -195,6 +195,29 @@ uv run pytest                          # doctests of src/ and the tests, includi
 uv run pre-commit run --all-files
 ```
 
+### Release
+
+Releases are tag-driven. Pushing a tag `X.Y.Z` runs `.github/workflows/python-build.yaml`: it checks that the tag
+equals the `[project] version`, builds the distributions, publishes them to
+[PyPI](https://pypi.org/p/meds-data-quality) with trusted publishing, and creates the GitHub release with Sigstore
+signatures. Bump and commit the version before tagging:
+
+```bash
+uv version --bump patch  # or minor/major
+uv run pytest
+uv build --clear
+git add pyproject.toml uv.lock
+git commit -m "Release $(uv version --short)"
+VERSION=$(uv version --short)
+git tag -a "$VERSION" -m "Release $VERSION"
+git push origin main "$VERSION"
+```
+
+The first release, 0.1.0, is already the version in `pyproject.toml`: skip the bump and the commit. Before it, add
+a pending trusted publisher on PyPI once (Account settings, Publishing, a GitHub publisher): project name
+`meds-data-quality`, owner `rvandewater`, repository name `meds_data_quality`, workflow name `python-build.yaml`,
+environment name `pypi`.
+
 ## Roadmap
 
 Checks and corrections:
